@@ -2,110 +2,132 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection, getEntry } from 'astro:content';
 
-const logsPosts = await getCollection('logs');
+const entries = await getCollection('journal');
 
-// Sort posts: evergreen (highest weight) -> budding -> seedling, then by date descending
-const sortedPosts = logsPosts.sort((a, b) => {
-  const stageWeights = { evergreen: 3, budding: 2, seedling: 1 };
-  const stageDiff = stageWeights[b.data.growthStage] - stageWeights[a.data.growthStage];
-  if (stageDiff !== 0) return stageDiff;
-  return new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime();
-});
+const sortedPosts = entries.sort(
+  (a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime()
+);
+const projectEntries = entries
+  .filter(entry => entry.data.category === 'project')
+  .sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime());
 
 // Fetch currently active reading items
 const mediaEntry = await getEntry('lists', 'media');
 const activeMedia = mediaEntry?.data?.items?.filter((item: any) => item.status === 'reading') || [];
 
-const stageEmojis = {
-  seedling: '🌱',
-  budding: '🌿',
-  evergreen: '🌳'
+const categoryLabels = {
+  project: 'Project',
+  place: 'Place',
+  note: 'Note'
 };
 ---
 
-<BaseLayout title="vivekfyi — home" description="A minimalist personal logs and POV site.">
-  <section class="space-y-12">
-    {/* Intro Header */}
-    <div class="space-y-4">
-      <h1 class="text-4xl font-mono font-bold tracking-tight">Vivek Soni</h1>
-      <p class="text-lg font-serif text-stone-600 dark:text-stone-400 leading-relaxed">
-        I am a software engineer. Currently focused on building developer tools, system architectures, and agentic workflows. This is my logbook—a collection of thoughts, logs, and stack summaries representing my personal point of view.
+<BaseLayout title="vivekfyi — home" description="A personal journal of projects, places, and opinions.">
+  <section class="grid gap-8 md:grid-cols-[minmax(0,1fr)_17rem] md:items-end">
+    <div class="space-y-6">
+      <p class="page-kicker">Software engineer · builder</p>
+      <h1 class="page-title">I build tools and systems that help people think.</h1>
+      <p class="lede max-w-2xl">
+        This is my personal journal: projects I'm building, places I have opinions about,
+        and ideas that are worth putting into words.
       </p>
     </div>
-
-    <hr class="border-stone-200 dark:border-stone-900" />
-
-    {/* Logs section */}
-    <div class="space-y-6">
-      <div class="flex justify-between items-baseline">
-        <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
-          Recent Logs (Maturity Sorted)
-        </h2>
-        <a href="/logs" class="font-mono text-xs text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 underline">
-          View all logs
-        </a>
+    <a href="/now" class="surface-card group block p-5">
+      <div class="mb-8 flex items-center justify-between">
+        <span class="section-kicker">Now</span>
+        <span class="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
       </div>
-      
+      <p class="font-serif text-lg leading-snug">What I'm learning, building, and paying attention to today.</p>
+    </a>
+  </section>
+
+  {projectEntries.length > 0 && (
+    <section class="mt-12">
+      <div class="mb-5 flex items-end justify-between">
+        <div>
+          <p class="page-kicker mb-2">Builds</p>
+          <h2 class="font-serif text-2xl font-semibold">Selected projects</h2>
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {projectEntries.slice(0, 4).map(project => (
+          <a
+            href={project.data.link || `/journal/${project.slug}`}
+            target={project.data.link ? '_blank' : undefined}
+            rel={project.data.link ? 'noopener noreferrer' : undefined}
+            class="surface-card group block p-5"
+          >
+            <div class="mb-8 flex items-center justify-between">
+              <span class="text-xs font-mono font-bold uppercase tracking-[0.12em] text-[var(--accent)]">Project</span>
+              <span class="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">&nearr;</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold leading-tight">{project.data.title}</h3>
+            {project.data.description && (
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{project.data.description}</p>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <hr class="rule my-12 md:my-16" />
+
+  <section class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <div>
+      <div class="mb-6 flex items-end justify-between">
+        <div>
+          <p class="page-kicker mb-2">Writing</p>
+          <h2 class="font-serif text-2xl font-semibold">Recent journal entries</h2>
+        </div>
+        <a href="/journal" class="text-sm underline decoration-[var(--line)] underline-offset-4 hover:decoration-[var(--accent)]">View all</a>
+      </div>
+
       {sortedPosts.length === 0 ? (
-        <p class="font-serif text-stone-500 italic">No logs recorded yet.</p>
+        <p class="font-serif italic text-[var(--muted)]">No entries published yet.</p>
       ) : (
-        <ul class="space-y-6">
+        <div class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sortedPosts.slice(0, 5).map(post => (
-            <li class="group">
-              <a href={`/logs/${post.slug}`} class="block">
-                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
-                  <span class="font-serif text-lg font-semibold text-stone-900 dark:text-stone-100 group-hover:underline">
-                    {post.data.title}
-                  </span>
-                  <span class="font-mono text-xs text-stone-400 dark:text-stone-500 flex items-center gap-1.5 whitespace-nowrap">
-                    <span>{stageEmojis[post.data.growthStage]} {post.data.growthStage}</span>
-                    <span>•</span>
-                    <span>{new Date(post.data.publishedDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
-                  </span>
-                </div>
+            <a href={`/journal/${post.slug}`} class="group grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div>
+                <h3 class="font-serif text-xl font-semibold leading-tight group-hover:text-[var(--accent)]">
+                  {post.data.title}
+                </h3>
                 {post.data.description && (
-                  <p class="text-stone-600 dark:text-stone-400 font-serif text-sm mt-1 leading-relaxed">
-                    {post.data.description}
-                  </p>
+                  <p class="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">{post.data.description}</p>
                 )}
-              </a>
-            </li>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-[var(--muted)] sm:justify-end">
+                <span class="rounded-full border border-[var(--line)] px-2 py-1">
+                  {categoryLabels[post.data.category]}
+                </span>
+                <time>{new Date(post.data.publishedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</time>
+              </div>
+            </a>
           ))}
-        </ul>
+        </div>
       )}
     </div>
 
-    <hr class="border-stone-200 dark:border-stone-900" />
-
-    {/* Current Active Logs */}
     {activeMedia.length > 0 && (
-      <div class="space-y-6">
-        <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">
-          Currently Reading & Reviewing
-        </h2>
-        <ul class="space-y-4">
+      <aside>
+        <p class="page-kicker mb-2">On my desk</p>
+        <h2 class="mb-5 font-serif text-2xl font-semibold">Currently reading</h2>
+        <div class="space-y-4">
           {activeMedia.map((item: any) => (
-            <li class="border-l-2 border-stone-300 dark:border-stone-800 pl-4 py-1">
-              <div class="flex items-baseline gap-2 flex-wrap">
-                <span class="font-serif font-bold text-stone-900 dark:text-stone-100 text-base">{item.title}</span>
-                <span class="text-xs font-mono text-stone-400 dark:text-stone-500">by {item.author}</span>
-              </div>
+            <article class="surface-card p-5">
+              <p class="text-xs uppercase tracking-[0.12em] text-[var(--accent)]">{item.type}</p>
+              <h3 class="mt-2 font-serif text-lg font-semibold leading-tight">{item.title}</h3>
+              <p class="mt-1 text-xs text-[var(--muted)]">by {item.author}</p>
               {item.takeaway && (
-                <p class="text-stone-600 dark:text-stone-400 font-serif text-sm mt-1 italic">
-                  "{item.takeaway}"
+                <p class="mt-4 border-l-2 border-[var(--line)] pl-3 font-serif text-sm italic leading-relaxed text-[var(--muted)]">
+                  {item.takeaway}
                 </p>
               )}
-            </li>
+            </article>
           ))}
-        </ul>
-      </div>
+        </div>
+      </aside>
     )}
-
-    {/* Footer Call-to-action */}
-    <div class="pt-6 font-mono text-xs text-stone-400 dark:text-stone-500">
-      <p>
-        See what I'm up to today on the <a href="/now" class="underline text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">/now</a> page, check my setup in <a href="/uses" class="underline text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">/uses</a>, or browse the media library in <a href="/media" class="underline text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">/media</a>.
-      </p>
-    </div>
   </section>
 </BaseLayout>

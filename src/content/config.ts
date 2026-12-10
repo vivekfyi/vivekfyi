@@ -1,18 +1,19 @@
 import { defineCollection, z } from 'astro:content';
 
-// Logs Schema
-const logs = defineCollection({
+// Journal Schema
+const journal = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
     publishedDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    growthStage: z.enum(['seedling', 'budding', 'evergreen']),
+    category: z.enum(['project', 'place', 'note']),
     description: z.string().optional(),
+    link: z.string().url().optional(),
   }),
 });
 
-// JSON Lists Schema (Uses & Media Log)
+// JSON Lists Schema (Uses & Media)
 const lists = defineCollection({
   type: 'data',
   schema: z.union([
@@ -44,6 +45,6 @@ const lists = defineCollection({
 });
 
 export const collections = {
-  logs,
+  journal,
   lists,
 };

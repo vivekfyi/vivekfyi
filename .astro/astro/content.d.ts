@@ -140,13 +140,27 @@ declare module 'astro:content' {
 	>;
 
 	type ContentEntryMap = {
-		"logs": {
-"sample-entry.md": {
-	id: "sample-entry.md";
-  slug: "sample-entry";
+		"journal": {
+"app-preview-gen.md": {
+	id: "app-preview-gen.md";
+  slug: "app-preview-gen";
   body: string;
-  collection: "logs";
-  data: InferEntrySchema<"logs">
+  collection: "journal";
+  data: InferEntrySchema<"journal">
+} & { render(): Render[".md"] };
+"bengaluru.md": {
+	id: "bengaluru.md";
+  slug: "bengaluru";
+  body: string;
+  collection: "journal";
+  data: InferEntrySchema<"journal">
+} & { render(): Render[".md"] };
+"diy-keyboard.md": {
+	id: "diy-keyboard.md";
+  slug: "diy-keyboard";
+  body: string;
+  collection: "journal";
+  data: InferEntrySchema<"journal">
 } & { render(): Render[".md"] };
 };
 "now": {
@@ -162,7 +176,12 @@ declare module 'astro:content' {
 	};
 
 	type DataEntryMap = {
-		"lists": {
+		"articles": Record<string, {
+  id: string;
+  collection: "articles";
+  data: any;
+}>;
+"lists": {
 "media": {
 	id: "media";
   collection: "lists";
@@ -174,6 +193,11 @@ declare module 'astro:content' {
   data: InferEntrySchema<"lists">
 };
 };
+"logs": Record<string, {
+  id: string;
+  collection: "logs";
+  data: any;
+}>;
 
 	};
 

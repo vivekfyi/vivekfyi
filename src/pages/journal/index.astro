@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const entries = await getCollection('journal');
+
+// Sort entries by publication date descending
+const sortedPosts = entries.sort((a, b) => new Date(b.data.publishedDate).getTime() - new Date(a.data.publishedDate).getTime());
+
+const categories = ['project', 'place', 'note'] as const;
+const categoryDescriptions = {
+  project: 'Things I am building or have shipped.',
+  place: 'Personal observations about cities and spaces.',
+  note: 'Opinions and ideas on software and life.'
+};
+---
+
+<BaseLayout title="vivekfyi — journal" description="Browse personal journal entries and notes.">
+  <div class="space-y-12">
+    <header class="max-w-3xl space-y-5">
+      <p class="page-kicker">Field journal</p>
+      <h1 class="page-title">Journal</h1>
+      <p class="lede">
+        Projects, places, opinions, and things worth remembering.
+      </p>
+    </header>
+
+    <div class="grid gap-px overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--line)] sm:grid-cols-3">
+      {categories.map(category => (
+        <div class="bg-[var(--canvas)] px-5 py-4">
+          <p class="font-mono text-xs font-bold capitalize text-[var(--accent)]">{category}</p>
+          <p class="mt-1 text-sm text-[var(--muted)]">{categoryDescriptions[category]}</p>
+        </div>
+      ))}
+    </div>
+
+    {/* Journal Feed */}
+    <div>
+      {sortedPosts.length === 0 ? (
+        <p class="font-serif italic text-[var(--muted)]">No journal entries are currently published.</p>
+      ) : (
+        <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+          {sortedPosts.map(post => (
+            <li class="group">
+              <a href={`/journal/${post.slug}`} class="grid gap-3 py-6 sm:grid-cols-[1fr_auto] sm:items-start">
+                <div>
+                  <h2 class="font-serif text-2xl font-semibold leading-tight group-hover:text-[var(--accent)]">
+                    {post.data.title}
+                  </h2>
+                  {post.data.description && (
+                    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+                      {post.data.description}
+                    </p>
+                  )}
+                </div>
+                <div class="flex items-center gap-2 text-xs text-[var(--muted)] sm:justify-end">
+                  <span class="rounded-full border border-[var(--line)] px-2 py-1 capitalize">{post.data.category}</span>
+                  <time>{new Date(post.data.publishedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</time>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</BaseLayout>

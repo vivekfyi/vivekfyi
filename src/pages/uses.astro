@@ -11,50 +11,42 @@ const categories = [...new Set(items.map((item: any) => item.category))];
 ---
 
 <BaseLayout title="~/uses — workspace & stack" description="A detailed log of my physical gear and digital configuration.">
-  <div class="space-y-10">
-    {/* Page Header */}
-    <div class="space-y-3">
-      <h1 class="text-3xl font-mono font-bold tracking-tight">/uses</h1>
-      <p class="text-lg font-serif text-stone-600 dark:text-stone-400">
-        A dynamic, flat-file catalog of physical hardware, software integrations, and daily tools that power my workflow.
-      </p>
-    </div>
+  <div class="space-y-12">
+    <header class="max-w-3xl space-y-5">
+      <p class="page-kicker">Workspace</p>
+      <h1 class="page-title">Uses</h1>
+      <p class="lede">The hardware and software behind my daily work.</p>
+    </header>
 
-    <hr class="border-stone-200 dark:border-stone-900" />
-
-    {/* Categorized Lists */}
-    <div class="space-y-12">
+    <div class="space-y-10">
       {categories.length === 0 ? (
-        <p class="font-serif text-stone-500 italic">No equipment listed.</p>
+        <p class="font-serif italic text-[var(--muted)]">No equipment listed.</p>
       ) : (
         categories.map(category => (
-          <section class="space-y-4">
-            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500 border-b border-stone-100 dark:border-stone-900 pb-1">
-              {category}
-            </h2>
-            <ul class="space-y-6">
+          <section>
+            <h2 class="section-kicker mb-4">{category}</h2>
+            <ul class="divide-y divide-[var(--line)] border-y border-[var(--line)]">
               {items
                 .filter((item: any) => item.category === category)
                 .map((item: any) => (
-                  <li class="space-y-1">
-                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <li class="grid gap-2 py-5 sm:grid-cols-[15rem_1fr]">
+                    <div>
                       {item.url ? (
                         <a
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="font-serif font-bold text-lg text-stone-900 hover:underline dark:text-stone-100 flex items-center gap-0.5"
+                          class="font-serif text-lg font-semibold underline decoration-[var(--line)] underline-offset-4 hover:decoration-[var(--accent)]"
                         >
-                          {item.name}
-                          <span class="text-xs text-stone-400 dark:text-stone-600 font-mono select-none">&nearr;</span>
+                          {item.name} <span aria-hidden="true">&nearr;</span>
                         </a>
                       ) : (
-                        <span class="font-serif font-bold text-lg text-stone-900 dark:text-stone-100">
+                        <span class="font-serif text-lg font-semibold">
                           {item.name}
                         </span>
                       )}
                     </div>
-                    <p class="font-serif text-stone-600 dark:text-stone-400 text-sm leading-relaxed">
+                    <p class="max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
                       {item.description}
                     </p>
                   </li>

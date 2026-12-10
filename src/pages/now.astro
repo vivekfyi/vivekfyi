@@ -40,16 +40,20 @@ if (!lastUpdated) {
 ---
 
 <BaseLayout title="~/now — what I'm doing now" description="A record of current focus, learning, and projects.">
-  <article class="space-y-8">
-    <div class="prose max-w-none">
-      <Content />
+  <article class="mx-auto max-w-3xl space-y-8">
+    <header class="space-y-5">
+      <p class="page-kicker">Current focus</p>
+      <h1 class="page-title">Now</h1>
+    </header>
+    <div class="surface-card p-6 md:p-8">
+      <div class="prose">
+        <Content />
+      </div>
     </div>
-
-    <hr class="border-stone-200 dark:border-stone-900 mt-12" />
-
-    <div class="font-mono text-xs text-stone-400 dark:text-stone-500 flex flex-col sm:flex-row justify-between gap-2">
-      <span>Page type: Focus log (/now)</span>
-      <span>Last modified: {lastUpdated}</span>
+    <hr class="rule" />
+    <div class="flex flex-col gap-2 font-mono text-xs text-[var(--muted)] sm:flex-row sm:justify-between">
+      <span>Focus log</span>
+      <span>Updated {lastUpdated}</span>
     </div>
   </article>
 </BaseLayout>
