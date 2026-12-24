@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AgentPrompt from '../../components/AgentPrompt.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -48,6 +49,7 @@ const { Content } = await entry.render();
 
     <div class="prose">
       <Content />
+      {entry.data.agentPrompt && <AgentPrompt prompt={entry.data.agentPrompt} />}
     </div>
 
     <hr class="rule" />

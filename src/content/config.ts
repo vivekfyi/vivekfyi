@@ -10,6 +10,7 @@ const journal = defineCollection({
     category: z.enum(['project', 'place', 'note']),
     description: z.string().optional(),
     link: z.string().url().optional(),
+    agentPrompt: z.string().trim().min(1).optional(),
   }),
 });
 
