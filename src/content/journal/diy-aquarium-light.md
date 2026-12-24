@@ -9,7 +9,18 @@ Off-the-shelf programmable aquarium lights were expensive, and I wanted to adjus
 
 On paper, it looked simple. In practice, my first channel only knew how to be fully on or fully off, and the red LEDs taught me a separate lesson about current limiting.
 
-<!-- Lead photo: a horizontal shot of the whole planted tank with the light on and the fixture visible. -->
+<figure class="my-6">
+  <img
+    src="/images/journal/diy-aquarium-light/finished-aquarium.webp"
+    alt="The light bar shining over a planted aquarium with fish, driftwood, and rocks."
+    width="1440"
+    height="1920"
+    class="aspect-[4/3] w-full rounded-lg object-cover object-[center_54%]"
+    fetchpriority="high"
+    decoding="async"
+  >
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The finished planted tank with the light running.</figcaption>
+</figure>
 
 ## What I used
 
@@ -17,6 +28,19 @@ On paper, it looked simple. In practice, my first channel only knew how to be fu
 - **Light source:** 3 W white, red, green, and blue star LEDs on a 24 V supply.
 - **Switching:** One IRLZ44N N-channel MOSFET per color channel in the prototype, with 10 kΩ gate pull-down resistors.
 - **Current limiting:** 30 Ω and 220 Ω resistors from my parts bin during testing. The required resistance and power rating depend on the LED string and its target current.
+
+<figure class="my-6">
+  <img
+    src="/images/journal/diy-aquarium-light/workbench.webp"
+    alt="Individually wired star LEDs across the light fixture, with a breadboard and buck converter behind it."
+    width="1440"
+    height="1080"
+    class="h-auto w-full rounded-lg"
+    loading="lazy"
+    decoding="async"
+  >
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The wired LED fixture on my workbench during testing.</figcaption>
+</figure>
 
 WLED uses pulse-width modulation (PWM) to dim the four analog channels. Each output controls its whole color channel together. [WLED's notes on non-addressable LEDs](https://kno.wled.ge/basics/compatible-led-strips/#non-addressable-led-strips)
 
@@ -26,13 +50,22 @@ The white LEDs were my first milestone. With the signal wire plugged in, the cha
 
 I switched WLED from PWM RGBW to PWM White, moved the signal from GPIO 16 to GPIO 18, checked for segment conflicts, and nearly did a factory reset. Then I looked at the breadboard. I had put the MOSFET legs on the wrong breadboard connections. Once I reseated the MOSFET so its pins landed on separate connected strips, the brightness slider finally worked from 1% to 100%. Next time, I’ll check continuity before changing the firmware settings.
 
-<!-- Build photo: a close-up of the corrected breadboard with the ESP32 and MOSFET visible. Label gate, drain, and source only if the pins are clearly identifiable. -->
+<figure class="mx-auto my-6 max-w-sm">
+  <img
+    src="/images/journal/diy-aquarium-light/breadboard.webp"
+    alt="A USB-powered ESP32 on a breakout board with jumper wires running to a white breadboard."
+    width="900"
+    height="1200"
+    class="h-auto w-full rounded-lg"
+    loading="lazy"
+    decoding="async"
+  >
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The ESP32 and breadboard setup I used during prototyping.</figcaption>
+</figure>
 
 ## Mapping the four channels in WLED
 
 I call the light WRGB, but in WLED’s **PWM RGBW** setup the GPIO fields are ordered **red, green, blue, white**. Enter the GPIO numbers in that order. For a separate white output, you can configure one **PWM White** output and add a second **PWM RGB** output.
-
-<!-- Optional screenshot: crop WLED’s LED Preferences to the PWM output type and actual GPIO assignments. -->
 
 ## Two MOSFETs with similar names
 
@@ -56,6 +89,17 @@ I experimented with putting white and red LEDs in series to see how much voltage
 
 That last combination was a workaround with the parts I had. Forward voltage changes with current and temperature, so those voltage estimates are only a starting point. In a second build, I’d give red a dedicated, current-limited channel so I could tune a warm sunset independently in WLED.
 
-<!-- Optional comparison: white-only and warm WRGB photos from the same angle, with matching exposure and white balance. -->
-
 If I built it again, I’d test each channel at full output on the bench before putting the fixture over the tank. And if the brightness slider did nothing, I’d reach for the continuity tester before opening WLED settings.
+
+<figure class="my-6">
+  <img
+    src="/images/journal/diy-aquarium-light/tank-close-up.webp"
+    alt="A close-up of the planted aquarium with blue and white LEDs visible above the waterline."
+    width="1440"
+    height="1080"
+    class="h-auto w-full rounded-lg"
+    loading="lazy"
+    decoding="async"
+  >
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">A closer look at the tank with the light on.</figcaption>
+</figure>
