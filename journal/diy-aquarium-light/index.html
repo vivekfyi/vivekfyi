@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>vivekfyi — journal — Building a 24V WRGB Aquarium Light with ESP32 and WLED</title><meta name="description" content="A build log for my planted tank light, from a breadboard mistake that broke dimming to a red LED channel that took several tries to get right."><script>
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23b54f2a%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2252%22 font-weight=%22bold%22 fill=%22white%22>V</text></svg>"><link rel="stylesheet" href="/_astro/index.1mcvbURZ.css"></head> <body class="flex min-h-screen flex-col"> <header class="site-header"> <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8"> <a href="/" class="brand" aria-label="vivekfyi home"> <span class="brand-mark">V</span> <span>vivekfyi</span> </a> <nav class="hidden items-center gap-1 md:flex" aria-label="Primary navigation"> <a href="/" class="nav-link ">Home</a> <a href="/now" class="nav-link ">Now</a> <a href="/journal" class="nav-link active">Journal</a> <a href="/uses" class="nav-link ">Uses</a> <a href="/media" class="nav-link ">Media</a> </nav> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme"> <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg> <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"></path></svg> </button> </div> <nav class="scroll-nav md:hidden" aria-label="Mobile navigation"> <a href="/" class="">Home</a> <a href="/now" class="">Now</a> <a href="/journal" class="active">Journal</a> <a href="/uses" class="">Uses</a> <a href="/media" class="">Media</a> </nav> </header> <main class="mx-auto w-full max-w-5xl flex-grow px-5 py-10 md:px-8 md:py-14">  <article class="mx-auto max-w-3xl space-y-8"> <header class="space-y-5"> <p class="page-kicker capitalize">project</p> <h1 class="page-title text-[clamp(2.25rem,7vw,4.25rem)]"> Building a 24V WRGB Aquarium Light with ESP32 and WLED </h1> <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--muted)]"> <span>December 24, 2026</span>  </div>  </header> <hr class="rule"> <div class="prose"> <p>Off-the-shelf programmable aquarium lights were expensive, and I wanted to adjust the color and brightness over Wi-Fi without being tied to a proprietary app. So I built a light for my planted tank with 3 W star LEDs, a 24 V supply, and an ESP32 running WLED.</p>
+<p>On paper, it looked simple. In practice, my first channel only knew how to be fully on or fully off, and the red LEDs taught me a separate lesson about current limiting.</p>
+<figure class="my-6">
+  <img src="/images/journal/diy-aquarium-light/finished-aquarium.webp" alt="The light bar shining over a planted aquarium with fish, driftwood, and rocks." width="1440" height="1920" class="aspect-[4/3] w-full rounded-lg object-cover object-[center_54%]" fetchpriority="high" decoding="async">
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The finished planted tank with the light running.</figcaption>
+</figure>
+<h2 id="what-i-used">What I used</h2>
+<ul>
+<li><strong>Controller:</strong> ESP32 DevKit running WLED, powered through a buck converter that steps 24 V down to 5 V.</li>
+<li><strong>Light source:</strong> 3 W white, red, green, and blue star LEDs on a 24 V supply.</li>
+<li><strong>Switching:</strong> One IRLZ44N N-channel MOSFET per color channel in the prototype, with 10 kΩ gate pull-down resistors.</li>
+<li><strong>Current limiting:</strong> 30 Ω and 220 Ω resistors from my parts bin during testing. The required resistance and power rating depend on the LED string and its target current.</li>
+</ul>
+<figure class="my-6">
+  <img src="/images/journal/diy-aquarium-light/workbench.webp" alt="Individually wired star LEDs across the light fixture, with a breadboard and buck converter behind it." width="1440" height="1080" class="h-auto w-full rounded-lg" loading="lazy" decoding="async">
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The wired LED fixture on my workbench during testing.</figcaption>
+</figure>
+<p>WLED uses pulse-width modulation (PWM) to dim the four analog channels. Each output controls its whole color channel together. <a href="https://kno.wled.ge/basics/compatible-led-strips/#non-addressable-led-strips">WLED’s notes on non-addressable LEDs</a></p>
+<h2 id="the-breadboard-mistake-that-broke-dimming">The breadboard mistake that broke dimming</h2>
+<p>The white LEDs were my first milestone. With the signal wire plugged in, the chain lit up. Pull the wire and it went dark. The brightness slider did nothing in between.</p>
+<p>I switched WLED from PWM RGBW to PWM White, moved the signal from GPIO 16 to GPIO 18, checked for segment conflicts, and nearly did a factory reset. Then I looked at the breadboard. I had put the MOSFET legs on the wrong breadboard connections. Once I reseated the MOSFET so its pins landed on separate connected strips, the brightness slider finally worked from 1% to 100%. Next time, I’ll check continuity before changing the firmware settings.</p>
+<figure class="mx-auto my-6 max-w-sm">
+  <img src="/images/journal/diy-aquarium-light/breadboard.webp" alt="A USB-powered ESP32 on a breakout board with jumper wires running to a white breadboard." width="900" height="1200" class="h-auto w-full rounded-lg" loading="lazy" decoding="async">
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">The ESP32 and breadboard setup I used during prototyping.</figcaption>
+</figure>
+<h2 id="mapping-the-four-channels-in-wled">Mapping the four channels in WLED</h2>
+<p>I call the light WRGB, but in WLED’s <strong>PWM RGBW</strong> setup the GPIO fields are ordered <strong>red, green, blue, white</strong>. Enter the GPIO numbers in that order. For a separate white output, you can configure one <strong>PWM White</strong> output and add a second <strong>PWM RGB</strong> output.</p>
+<h2 id="two-mosfets-with-similar-names">Two MOSFETs with similar names</h2>
+<p>When I started adding color, I considered reusing an IRFZ44N with a bidirectional level-shifter board meant for I²C. The IRFZ44N is specified for low on-resistance with a 10 V gate drive, and an I²C level shifter is a poor fit for charging and discharging a power MOSFET gate at PWM speeds. <a href="https://www.infineon.com/part/IRFZ44N">IRFZ44N specifications</a></p>
+<p>The IRLZ44N was what I used in the prototype. Infineon specifies its on-resistance at gate voltages of 4 V, 5 V, and 10 V. An ESP32 GPIO is 3.3 V, so for a permanent build I’d choose a MOSFET with on-resistance specified at 3.3 V or below, or use a suitable gate driver. <a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44n-datasheet-en.pdf">IRLZ44N datasheet</a></p>
+<h2 id="the-red-leds-that-blinked-faded-and-failed">The red LEDs that blinked, faded, and failed</h2>
+<p>Seven white, green, or blue LEDs in series worked in my tests. At roughly 3.0–3.2 V per LED, those strings add up to about 21–22.4 V. Red was different. With a forward voltage around 2.0–2.2 V per LED, my first string of three red LEDs needed only about 6–6.6 V across the LEDs. It lit at low brightness and failed as soon as I moved WLED to 100%.</p>
+<p>With eight red LEDs, I got a different symptom. The string would run bright for a few seconds, go very dim for about a minute, then repeat. The MOSFET stayed cool, and I suspected the small series resistor was overheating. Eight LEDs at 2.2 V each leave about 6.4 V to drop in the rest of the circuit. At full brightness, the resistor has to dissipate the power from that voltage drop and the current through it. That’s the condition I’d use to check both the resistance and its power rating.</p>
+<h2 id="a-temporary-fix-with-parts-i-already-had">A temporary fix with parts I already had</h2>
+<p>I experimented with putting white and red LEDs in series to see how much voltage the string would drop.</p>
+<ul>
+<li><strong>Six red and one to four white:</strong> I saw flicker at higher brightness during these tests.</li>
+<li><strong>Six red and five white:</strong> The flicker stopped, but the reds were very dim on 24 V.</li>
+<li><strong>Six red and four white with two 30 Ω resistors in parallel:</strong> This gave me steady light on the bench. The pair had an effective resistance of 15 Ω, and the red and white LEDs in that string dimmed together.</li>
+</ul>
+<p>That last combination was a workaround with the parts I had. Forward voltage changes with current and temperature, so those voltage estimates are only a starting point. In a second build, I’d give red a dedicated, current-limited channel so I could tune a warm sunset independently in WLED.</p>
+<p>If I built it again, I’d test each channel at full output on the bench before putting the fixture over the tank. And if the brightness slider did nothing, I’d reach for the continuity tester before opening WLED settings.</p>
+<figure class="my-6">
+  <img src="/images/journal/diy-aquarium-light/tank-close-up.webp" alt="A close-up of the planted aquarium with blue and white LEDs visible above the waterline." width="1440" height="1080" class="h-auto w-full rounded-lg" loading="lazy" decoding="async">
+  <figcaption class="mt-2 text-sm text-[var(--muted)]">A closer look at the tank with the light on.</figcaption>
+</figure> </div> <hr class="rule"> <div class="font-mono text-xs"> <a href="/journal" class="text-[var(--muted)] hover:text-[var(--ink)]">
+&larr; Back to journal
+</a> </div> </article>  </main> <footer class="site-footer"> <div class="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between md:px-8"> <p>&copy; 2026 Vivek Soni</p> <div class="flex items-center gap-5"> <a href="https://github.com/vivekfyi" target="_blank" rel="noopener noreferrer">GitHub</a> <a href="/rss.xml">RSS</a> </div> </div> </footer> <script>
+      const toggle = document.getElementById('theme-toggle');
+      toggle?.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      });
+    </script> </body> </html>
