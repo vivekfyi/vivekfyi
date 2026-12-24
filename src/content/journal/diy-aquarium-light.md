@@ -5,7 +5,9 @@ category: "project"
 description: "A build log for my planted tank light, from a breadboard mistake that broke dimming to a red LED channel that took several tries to get right."
 ---
 
-Off-the-shelf programmable aquarium lights were expensive, and I wanted to adjust the color and brightness over Wi-Fi without being tied to a proprietary app. So I built a light for my planted tank with 3 W star LEDs, a 24 V supply, and an ESP32 running WLED.
+My old SunSun aquarium light was blindingly bright, and I couldn’t dim it. With the light stuck at full brightness, algae became a problem in my planted tank.
+
+I wanted a light I could dial back and tune over Wi-Fi without relying on a proprietary app. Off-the-shelf programmable lights were expensive, so I built my own with 3 W star LEDs, a 24 V supply, and an ESP32 running WLED.
 
 On paper, it looked simple. In practice, my first channel only knew how to be fully on or fully off, and the red LEDs taught me a separate lesson about current limiting.
 
@@ -24,6 +26,7 @@ On paper, it looked simple. In practice, my first channel only knew how to be fu
 
 ## What I used
 
+- **Housing and heat sink:** I reused the original SunSun casing because it already had a good heat sink for the LEDs.
 - **Controller:** ESP32 DevKit running WLED, powered through a buck converter that steps 24 V down to 5 V.
 - **Light source:** 3 W white, red, green, and blue star LEDs on a 24 V supply.
 - **Switching:** One IRLZ44N N-channel MOSFET per color channel in the prototype, with 10 kΩ gate pull-down resistors.
